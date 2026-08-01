@@ -84,7 +84,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ currentLang, profile
                 className="px-6 py-3.5 bg-[#0B5ED7] hover:bg-[#084298] text-white rounded-2xl font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2 transition-transform hover:scale-105"
               >
                 <Phone className="w-4 h-4" />
-                <span>{isAr ? 'اتصل بأخينا عاشر: +968 9363 4799' : 'Call Aashir: +968 9363 4799'}</span>
+                <span>{isAr ? 'اتصل بأخينا عاشر: +968 7999 5402' : 'Call Aashir: +968 7999 5402'}</span>
               </a>
 
               <a

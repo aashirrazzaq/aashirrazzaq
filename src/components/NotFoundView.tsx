@@ -46,7 +46,7 @@ export const NotFoundView: React.FC<NotFoundViewProps> = ({ currentLang, onGoHom
             className="w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 shadow-md"
           >
             <Phone className="w-4 h-4 text-amber-400" />
-            <span>+968 9363 4799</span>
+            <span>+968 7999 5402</span>
           </a>
         </div>
       </div>

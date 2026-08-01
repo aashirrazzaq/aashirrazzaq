@@ -170,7 +170,7 @@ export const GallerySection: React.FC<GallerySectionProps> = ({ currentLang }) =
                     className="w-full py-2.5 px-4 bg-[#0B5ED7] hover:bg-[#084298] text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2"
                   >
                     <Phone className="w-4 h-4" />
-                    <span>{isAr ? 'اتصل المباشر' : 'Call +968 9363 4799'}</span>
+                    <span>{isAr ? 'اتصل المباشر' : 'Call +968 7999 5402'}</span>
                   </a>
                 </div>
 

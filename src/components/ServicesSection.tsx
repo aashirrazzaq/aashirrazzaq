@@ -308,7 +308,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ currentLang, o
               href={`tel:${cleanPhone}`}
               className="px-6 py-3.5 bg-[#0B5ED7] hover:bg-[#084298] text-white font-extrabold text-xs sm:text-sm rounded-2xl shadow-lg transition-transform hover:scale-105"
             >
-              +968 9363 4799
+              +968 7999 5402
             </a>
           </div>
         </div>
@@ -378,7 +378,7 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ currentLang, o
                 className="py-3 px-4 bg-[#0B5ED7] hover:bg-[#084298] text-white font-bold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors"
               >
                 <Phone className="w-4 h-4" />
-                <span>{isAr ? 'اتصل الآن' : 'Call +968 9363 4799'}</span>
+                <span>{isAr ? 'اتصل الآن' : 'Call +968 7999 5402'}</span>
               </a>
             </div>
           </div>

@@ -18,7 +18,7 @@ import { CostCalculator } from './components/CostCalculator';
 import { PrivacyModal } from './components/PrivacyModal';
 import { NotFoundView } from './components/NotFoundView';
 import { AdminPanel } from './components/AdminPanel';
-import { getProfileImage, runSupabaseDiagnostics } from './utils/storage';
+import { getProfileImage, fetchProfileImageFromSupabase, runSupabaseDiagnostics } from './utils/storage';
 
 export default function App() {
   const [currentLang, setCurrentLang] = useState<'en' | 'ar'>('en');
@@ -29,9 +29,14 @@ export default function App() {
   const [legalModalType, setLegalModalType] = useState<'privacy' | 'terms' | null>(null);
   const [isNotFound, setIsNotFound] = useState<boolean>(false);
 
-  // Run automated Supabase self-test on app mount
+  // Run automated Supabase self-test and load profile image from database on page load
   useEffect(() => {
     runSupabaseDiagnostics();
+    fetchProfileImageFromSupabase().then((url) => {
+      if (url) {
+        setProfileImg(url);
+      }
+    });
   }, []);
 
   // Set direction on HTML root when language toggles
@@ -40,10 +45,17 @@ export default function App() {
     document.documentElement.lang = currentLang;
   }, [currentLang]);
 
-  // Listen for live profile image updates
+  // Listen for live profile image updates across the website
   useEffect(() => {
-    const handleImgUpdate = () => {
-      setProfileImg(getProfileImage());
+    const handleImgUpdate = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail) {
+        setProfileImg(customEvent.detail);
+      } else {
+        fetchProfileImageFromSupabase().then((url) => {
+          if (url) setProfileImg(url);
+        });
+      }
     };
     window.addEventListener('aashir_profile_img_updated', handleImgUpdate);
     return () => window.removeEventListener('aashir_profile_img_updated', handleImgUpdate);

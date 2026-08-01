@@ -85,7 +85,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 className="text-xl sm:text-2xl font-black text-amber-400 hover:text-amber-300 tracking-wider font-mono transition-colors"
                 dir="ltr"
               >
-                +968 9363 4799
+                +968 7999 5402
               </a>
             </div>
 

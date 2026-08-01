@@ -30,9 +30,9 @@ import {
   fetchInquiriesFromSupabase,
   updateInquiryStatusInSupabase,
   deleteInquiryFromSupabase,
-  getProfileImage,
-  setProfileImage,
-  resetProfileImage
+  fetchProfileImageFromSupabase,
+  uploadProfileFileToSupabase,
+  resetProfileImageInSupabase
 } from '../utils/storage';
 
 interface AdminPanelProps {
@@ -72,6 +72,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [previewPic, setPreviewPic] = useState<string>('');
   const [imageUrlInput, setImageUrlInput] = useState<string>('');
   const [profileSuccessMsg, setProfileSuccessMsg] = useState<string>('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   // Credentials Settings state
   const [newUsername, setNewUsername] = useState<string>('');
@@ -82,15 +83,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // Load inquiries from Supabase and profile pic on open/update
   useEffect(() => {
-    if (isOpen) {
-      refreshInquiries();
-      const pic = getProfileImage();
+
+  if (isOpen) {
+
+    refreshInquiries();
+
+    const loadProfilePic = async () => {
+      const pic = await fetchProfileImageFromSupabase();
+
       setCurrentProfilePic(pic);
       setPreviewPic(pic);
-      const creds = getAdminCredentials();
-      setNewUsername(creds.username);
-    }
-  }, [isOpen]);
+    };
+
+    loadProfilePic();
+
+    const creds = getAdminCredentials();
+
+    setNewUsername(creds.username);
+
+  }
+
+}, [isOpen]);
 
   // Listen for live inquiry updates from contact form submissions
   useEffect(() => {
@@ -159,34 +172,84 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   // Profile Photo Upload Handlers
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert(isAr ? 'حجم الصورة كبير جداً (الأقصى 5 ميجابايت)' : 'Image size is too large (max 5MB)');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const base64Str = reader.result as string;
-        setPreviewPic(base64Str);
-      };
-      reader.readAsDataURL(file);
-    }
+  const file = e.target.files?.[0];
+
+  if (!file) return;
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert(
+      isAr
+        ? "حجم الصورة كبير جداً (الأقصى 5 ميجابايت)"
+        : "Image size is too large (max 5MB)"
+    );
+    return;
+  }
+
+  // اصل File محفوظ کریں
+  setSelectedFile(file);
+
+  const reader = new FileReader();
+
+  reader.onloadend = () => {
+    setPreviewPic(reader.result as string);
   };
 
-  const handleSaveProfilePic = () => {
-    const finalPic = imageUrlInput.trim() ? imageUrlInput.trim() : previewPic;
-    setProfileImage(finalPic);
-    setCurrentProfilePic(finalPic);
-    setProfileSuccessMsg(isAr ? 'تم تحديث الصورة الشخصية للموقع بنجاح!' : 'Website profile picture updated successfully!');
-    if (onProfilePictureChanged) {
-      onProfilePictureChanged();
-    }
-    setTimeout(() => setProfileSuccessMsg(''), 3000);
-  };
+  reader.readAsDataURL(file);
+};
 
-  const handleResetProfilePic = () => {
-    resetProfileImage();
+ const handleSaveProfilePic = async () => {
+
+  // اگر User نے File منتخب کی ہے
+  if (selectedFile) {
+
+    const result = await uploadProfileFileToSupabase(selectedFile);
+
+    if (!result.success) {
+      alert(result.error || "Failed to upload image");
+      return;
+    }
+
+    if (result.url) {
+      setCurrentProfilePic(result.url);
+      setPreviewPic(result.url);
+    }
+
+    setSelectedFile(null);
+  }
+
+  // اگر User نے URL دیا ہے
+  else if (imageUrlInput.trim()) {
+
+    const result = await saveProfileUrlToSupabase(imageUrlInput.trim());
+
+    if (!result.success) {
+      alert(result.error || "Failed to save image URL");
+      return;
+    }
+
+    setCurrentProfilePic(imageUrlInput.trim());
+  }
+
+  else {
+    alert("Please select an image or enter an image URL.");
+    return;
+  }
+
+  setProfileSuccessMsg(
+    isAr
+      ? "تم تحديث الصورة الشخصية للموقع بنجاح!"
+      : "Website profile picture updated successfully!"
+  );
+
+  if (onProfilePictureChanged) {
+    onProfilePictureChanged();
+  }
+
+  setTimeout(() => setProfileSuccessMsg(""), 3000);
+};
+
+const handleResetProfilePic = async () => {
+    await resetProfileImageInSupabase();
     const pic = getProfileImage();
     setCurrentProfilePic(pic);
     setPreviewPic(pic);

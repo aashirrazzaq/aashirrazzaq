@@ -3,7 +3,24 @@ import defaultAashirImg from '../assets/images/aashir_original_face_178559240660
 import { supabase, formatSupabaseError, logSupabaseError, SUPABASE_URL, isAiStudioPreview } from '../lib/supabase';
 
 const CREDENTIALS_KEY = 'aashir_admin_creds_v1';
-const PROFILE_IMAGE_KEY = 'aashir_custom_profile_img_v1';
+export const BUCKET_NAME = 'profile-images';
+export const WEBSITE_SETTINGS_TABLE = 'website_settings';
+export const PROFILE_KEY = 'profile_image_url';
+
+// In-memory cache for fast synchronous access
+let cachedProfileImageUrl: string = defaultAashirImg;
+
+// Helper to convert base64 to Blob
+const base64ToBlob = (base64: string): Blob => {
+  const parts = base64.split(';base64,');
+  const contentType = parts[0].split(':')[1] || 'image/jpeg';
+  const raw = window.atob(parts[1]);
+  const uInt8Array = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; ++i) {
+    uInt8Array[i] = raw.charCodeAt(i);
+  }
+  return new Blob([uInt8Array], { type: contentType });
+};
 
 // Default initial credentials if none set
 const DEFAULT_CREDS: AdminCredentials = {
@@ -310,33 +327,204 @@ export const runSupabaseDiagnostics = async () => {
   };
 };
 
-// --- PROFILE PICTURE STORAGE ---
-export const getProfileImage = (): string => {
+// --- SUPABASE DATABASE & STORAGE PROFILE PICTURE ---
+
+// Ensure public bucket 'profile-images' exists
+export const ensureProfileBucket = async () => {
   try {
-    const customImg = localStorage.getItem(PROFILE_IMAGE_KEY);
-    if (customImg && customImg.trim().length > 0) {
-      return customImg;
-    }
+    await supabase.storage.createBucket(BUCKET_NAME, {
+      public: true,
+      fileSizeLimit: 10485760 // 10MB
+    });
   } catch (e) {
-    console.error('Error fetching custom profile image:', e);
+    // Bucket might already exist
+  }
+};
+
+// Synchronous helper to get cached profile image
+export const getProfileImage = (): string => {
+  return cachedProfileImageUrl || defaultAashirImg;
+};
+
+// Fetch profile image from website_settings table in Supabase
+export const fetchProfileImageFromSupabase = async (): Promise<string> => {
+  if (isAiStudioPreview()) {
+    return cachedProfileImageUrl || defaultAashirImg;
+  }
+  try {
+    const { data, error } = await supabase
+      .from(WEBSITE_SETTINGS_TABLE)
+      .select('value')
+      .eq('key', PROFILE_KEY)
+      .maybeSingle();
+
+    if (error) {
+      logSupabaseError('SELECT FROM website_settings', error);
+      return cachedProfileImageUrl || defaultAashirImg;
+    }
+
+    if (data && data.value && data.value.trim().length > 0) {
+      cachedProfileImageUrl = data.value;
+      return data.value;
+    }
+  } catch (err) {
+    console.warn('Could not load profile image from website_settings:', err);
   }
   return defaultAashirImg;
 };
 
-export const setProfileImage = (imageUrlOrBase64: string): void => {
+// Save a direct public image URL to website_settings table in Supabase
+export const saveProfileUrlToSupabase = async (
+  publicUrl: string
+): Promise<{ success: boolean; url?: string; error?: string }> => {
+  if (isAiStudioPreview()) {
+    cachedProfileImageUrl = publicUrl;
+    window.dispatchEvent(new CustomEvent('aashir_profile_img_updated', { detail: publicUrl }));
+    return {
+      success: false,
+      error: 'Supabase operations are disabled in AI Studio Preview.'
+    };
+  }
   try {
-    localStorage.setItem(PROFILE_IMAGE_KEY, imageUrlOrBase64);
-    window.dispatchEvent(new Event('aashir_profile_img_updated'));
-  } catch (err) {
-    console.error('Failed to set profile image:', err);
+    const payload = {
+      key: PROFILE_KEY,
+      value: publicUrl,
+      updated_at: new Date().toISOString()
+    };
+
+    let { error } = await supabase
+      .from(WEBSITE_SETTINGS_TABLE)
+      .upsert(payload, { onConflict: 'key' });
+
+    if (error) {
+      const updateRes = await supabase
+        .from(WEBSITE_SETTINGS_TABLE)
+        .update({ value: publicUrl, updated_at: new Date().toISOString() })
+        .eq('key', PROFILE_KEY);
+
+      if (updateRes.error) {
+        const insertRes = await supabase
+          .from(WEBSITE_SETTINGS_TABLE)
+          .insert([payload]);
+        error = insertRes.error;
+      } else {
+        error = null;
+      }
+    }
+
+    if (error) {
+      logSupabaseError('website_settings UPSERT', error);
+      return { success: false, error: formatSupabaseError(error) };
+    }
+
+    cachedProfileImageUrl = publicUrl;
+    window.dispatchEvent(new CustomEvent('aashir_profile_img_updated', { detail: publicUrl }));
+    return { success: true, url: publicUrl };
+  } catch (err: any) {
+    console.error('Failed saving profile URL to website_settings:', err);
+    return { success: false, error: err.message || 'Failed to update website_settings' };
   }
 };
 
-export const resetProfileImage = (): void => {
+// Upload File directly to Supabase Storage 'profile-images' bucket & save public URL in website_settings table
+export const uploadProfileFileToSupabase = async (
+  file: File
+): Promise<{ success: boolean; url?: string; error?: string }> => {
+  if (isAiStudioPreview()) {
+    return {
+      success: false,
+      error: 'Supabase operations are disabled in AI Studio Preview.'
+    };
+  }
   try {
-    localStorage.removeItem(PROFILE_IMAGE_KEY);
-    window.dispatchEvent(new Event('aashir_profile_img_updated'));
-  } catch (err) {
-    console.error('Failed to reset profile image:', err);
+    await ensureProfileBucket();
+
+    const fileExt = file.name.split('.').pop() || 'png';
+    const filePath = `aashir_profile_${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(filePath, file, {
+        upsert: true,
+        cacheControl: '3600'
+      });
+
+    if (uploadError) {
+      logSupabaseError('Storage Upload to profile-images', uploadError);
+      return { success: false, error: formatSupabaseError(uploadError) };
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(BUCKET_NAME)
+      .getPublicUrl(filePath);
+
+    const publicUrl = publicUrlData.publicUrl;
+    return await saveProfileUrlToSupabase(publicUrl);
+  } catch (err: any) {
+    console.error('Failed uploading profile file to Supabase Storage:', err);
+    return { success: false, error: err.message || 'Failed to upload image file' };
+  }
+};
+
+// Upload Base64 image to Supabase Storage 'profile-images' bucket & save public URL in website_settings table
+export const uploadProfileBase64ToSupabase = async (
+  base64Str: string
+): Promise<{ success: boolean; url?: string; error?: string }> => {
+  if (isAiStudioPreview()) {
+    return {
+      success: false,
+      error: 'Supabase operations are disabled in AI Studio Preview.'
+    };
+  }
+  try {
+    await ensureProfileBucket();
+
+    const blob = base64ToBlob(base64Str);
+    const fileExt = blob.type.split('/')[1] || 'jpeg';
+    const filePath = `aashir_profile_${Date.now()}.${fileExt}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(filePath, blob, {
+        upsert: true,
+        contentType: blob.type,
+        cacheControl: '3600'
+      });
+
+    if (uploadError) {
+      logSupabaseError('Storage Base64 Upload to profile-images', uploadError);
+      return { success: false, error: formatSupabaseError(uploadError) };
+    }
+
+    const { data: publicUrlData } = supabase.storage
+      .from(BUCKET_NAME)
+      .getPublicUrl(filePath);
+
+    const publicUrl = publicUrlData.publicUrl;
+    return await saveProfileUrlToSupabase(publicUrl);
+  } catch (err: any) {
+    console.error('Failed uploading base64 profile image to Supabase Storage:', err);
+    return { success: false, error: err.message || 'Failed to upload base64 image' };
+  }
+};
+
+// Reset Profile Image in website_settings table
+export const resetProfileImageInSupabase = async (): Promise<{ success: boolean; error?: string }> => {
+  cachedProfileImageUrl = defaultAashirImg;
+  window.dispatchEvent(new CustomEvent('aashir_profile_img_updated', { detail: defaultAashirImg }));
+
+  if (isAiStudioPreview()) {
+    return { success: true };
+  }
+
+  try {
+    await supabase
+      .from(WEBSITE_SETTINGS_TABLE)
+      .delete()
+      .eq('key', PROFILE_KEY);
+
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err.message };
   }
 };

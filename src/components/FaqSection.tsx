@@ -178,7 +178,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ currentLang }) => {
               className="px-5 py-2.5 bg-[#0B5ED7] hover:bg-[#084298] text-white rounded-xl text-xs font-bold flex items-center gap-1.5"
             >
               <Phone className="w-4 h-4" />
-              <span>+968 9363 4799</span>
+              <span>+968 7999 5402</span>
             </a>
           </div>
         </div>

@@ -153,7 +153,7 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="text-slate-300 font-semibold">{BUSINESS_INFO.owner}</div>
               <div>
                 <a href={`tel:${cleanPhone}`} className="text-amber-400 font-mono font-bold text-sm hover:underline" dir="ltr">
-                  +968 9363 4799
+                  +968 7999 5402
                 </a>
               </div>
               <div className="text-slate-400 leading-relaxed">

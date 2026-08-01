@@ -5,8 +5,8 @@ export const BUSINESS_INFO = {
   nameAr: "خدمات عاشر رزاق للسباكة والكهرباء",
   owner: "Aashir Razzaq",
   ownerAr: "عاشر رزاق",
-  phone: "+968 9363 4799",
-  whatsappNumber: "96893634799",
+  phone: "+968 7999 5402",
+  whatsappNumber: "96879995402",
   email: "contact@aashirrazzaq-salalah.com",
   location: "Salalah, Dhofar, Sultanate of Oman",
   locationAr: "صلالة، محافظة ظفار، سلطنة عمان",
@@ -302,7 +302,7 @@ export const WORKFLOW_STEPS = [
     step: '01',
     title: 'Call or WhatsApp',
     titleAr: 'اتصل أو راسلنا على الواتساب',
-    desc: 'Reach out to +968 9363 4799 with your issue details or send photos of your leak/electrical problem.',
+    desc: 'Reach out to +968 7999 5402 with your issue details or send photos of your leak/electrical problem.',
     icon: 'MessageSquarePhone'
   },
   {
@@ -430,7 +430,7 @@ export const REVIEWS_LIST: Review[] = [
     location: 'Awqad, Salalah',
     rating: 5,
     date: '2 weeks ago',
-    comment: 'Severe kitchen pipe burst late at night. Called +968 9363 4799, and Aashir guided me on shutting the main valve over WhatsApp then arrived in 20 minutes with parts. Saved our floor from major water damage.',
+    comment: 'Severe kitchen pipe burst late at night. Called +968 7999 5402, and Aashir guided me on shutting the main valve over WhatsApp then arrived in 20 minutes with parts. Saved our floor from major water damage.',
     commentAr: 'انفجار أنبوب في المطبخ متأخر بالليل، اتصلت بعاشر ووصل بسرعة ووقف التسرب فوراً. ممتاز جداً.',
     serviceType: '24/7 Emergency Pipe Leak Repair'
   },
@@ -518,7 +518,7 @@ export const FAQ_LIST: FAQItem[] = [
     question: 'Do you provide emergency plumbing and electrical services in Salalah?',
     questionAr: 'هل تقدمون خدمة السباكة والكهرباء الطارئة في صلالة؟',
     answer: 'Yes! Aashir Razzaq provides 24/7 emergency repair services across Salalah, Saadah, Awqad, and Al Dahariz. For urgent burst pipes or short circuits, call or WhatsApp +968 9363 4799 for immediate technician dispatch.',
-    answerAr: 'نعم! نوفر خدمة الطوارئ على مدار 24 ساعة في جميع مناطق صلالة والسعادة وعوقد والدهاريز. اتصل أو راسلنا على +968 9363 4799 للوصول الفوري.'
+    answerAr: 'نعم! نوفر خدمة الطوارئ على مدار 24 ساعة في جميع مناطق صلالة والسعادة وعوقد والدهاريز. اتصل أو راسلنا على +968 7999 5402 للوصول الفوري.'
   },
   {
     id: 'faq-2',
@@ -549,7 +549,7 @@ export const FAQ_LIST: FAQItem[] = [
     category: 'electrical',
     question: 'What should I do if my main electrical breaker keeps tripping?',
     questionAr: 'ماذا أفعل إذا كان قاطع الكهرباء الرئيسي يفصل باستمرار؟',
-    answer: 'A tripping breaker indicates a severe short circuit, moisture leak into a socket, or an overloaded circuit. Unplug heavy appliances and call us at +968 9363 4799. We use digital multimeters to pinpoint and isolate the electrical fault safely.',
+    answer: 'A tripping breaker indicates a severe short circuit, moisture leak into a socket, or an overloaded circuit. Unplug heavy appliances and call us at +968 7999 5402. We use digital multimeters to pinpoint and isolate the electrical fault safely.',
     answerAr: 'انفصال القاطع يدل على التماس كهربائي أو زيادة حمل. افصل الأجهزة الثقيلة واتصل بنا فوراً للكشف الرقمي عن التماس.'
   },
   {

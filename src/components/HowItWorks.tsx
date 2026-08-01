@@ -95,7 +95,7 @@ export const HowItWorks: React.FC<HowItWorksProps> = ({ currentLang }) => {
             className="inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-[#0B5ED7] to-[#0D6EFD] hover:from-[#084298] hover:to-[#0B5ED7] text-white rounded-2xl font-bold text-base shadow-xl hover:scale-105 transition-all"
           >
             <Phone className="w-5 h-5 animate-bounce" />
-            <span>{isAr ? 'ابدأ بالاتصال الآن +968 9363 4799' : 'Start Now — Call +968 9363 4799'}</span>
+            <span>{isAr ? 'ابدأ بالاتصال الآن +968 7999 5402' : 'Start Now — Call +968 7999 5402'}</span>
           </a>
         </div>
 

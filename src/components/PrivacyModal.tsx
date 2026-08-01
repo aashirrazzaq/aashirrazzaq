@@ -48,7 +48,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ currentLang, type, o
               </p>
               <h4 className="font-bold text-slate-900 text-sm">1. Information We Collect</h4>
               <p>
-                When you request a quotation or contact us via phone/WhatsApp (+968 9363 4799), we collect basic contact details (such as your name, phone number, location neighborhood in Salalah, and service request details) solely to provide maintenance services.
+                When you request a quotation or contact us via phone/WhatsApp (+968 7999 5402), we collect basic contact details (such as your name, phone number, location neighborhood in Salalah, and service request details) solely to provide maintenance services.
               </p>
               <h4 className="font-bold text-slate-900 text-sm">2. Use of Information</h4>
               <p>
@@ -56,7 +56,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ currentLang, type, o
               </p>
               <h4 className="font-bold text-slate-900 text-sm">3. Contact Us</h4>
               <p>
-                For any questions regarding your personal details, contact Aashir Razzaq directly at +968 9363 4799.
+                For any questions regarding your personal details, contact Aashir Razzaq directly at +968 7999 5402.
               </p>
             </>
           ) : (

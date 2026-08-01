@@ -58,7 +58,7 @@ export const FloatingButtons: React.FC<FloatingButtonsProps> = ({ currentLang, o
         href={`tel:${cleanPhone}`}
         className="pointer-events-auto p-3.5 bg-[#0B5ED7] hover:bg-[#084298] text-white rounded-2xl shadow-xl transition-all hover:scale-110 flex items-center justify-center border border-blue-400/40"
         aria-label="Call Now"
-        title={isAr ? 'اتصل بنا الآن +968 9363 4799' : 'Call +968 9363 4799'}
+        title={isAr ? 'اتصل بنا الآن +968 7999 5402' : 'Call +968 7999 5402'}
       >
         <Phone className="w-6 h-6 animate-pulse" />
       </a>

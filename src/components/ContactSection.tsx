@@ -146,7 +146,7 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ currentLang, pro
                   <div>
                     <div className="text-slate-400 text-xs">{isAr ? 'الهاتف المباشر / الواتساب:' : 'Direct Call / WhatsApp:'}</div>
                     <a href={`tel:${cleanPhone}`} className="text-lg font-mono font-bold text-amber-400 hover:text-amber-300" dir="ltr">
-                      +968 9363 4799
+                      +968 7999 5402
                     </a>
                   </div>
                 </div>
